@@ -1,0 +1,22 @@
+name: Supabase reservation health check
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read reservation database
+        env:
+          SUPABASE_URL: https://vyevkbejfmlgokrmbrxc.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_jawSxU0E2rIoemjM6MfoVg_qX3f_WNv
+        run: |
+          curl --fail --silent --show-error --connect-timeout 10 --max-time 30 --retry 2 \
+            -H "apikey: ${SUPABASE_PUBLISHABLE_KEY}" \
+            "${SUPABASE_URL}/rest/v1/reservations?select=date&limit=1" \
+            -o /dev/null
+          echo "Reservation database reachable."
